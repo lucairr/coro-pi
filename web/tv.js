@@ -95,13 +95,18 @@ function lobby(s) {
     $('url').textContent=s.url.replace('http://','');
     $('qr').innerHTML=s.qr;
   }
-  const key=JSON.stringify([s.queue,s.current,s.error,s.locked]);
+  const key=JSON.stringify([s.queue,s.current,s.error,s.locked,s.festive]);
   if(key===lastQueue)return;
   lastQueue=key;
   const item=s.current||s.queue[0];
   $('cue').textContent=s.error?'Brano non disponibile':s.current?'Pausa':item?'In arrivo  /  '+item.names.join(' + '):'Karaoke • Live';
+  $('ribbon').hidden=!s.festive || !!item;
+  $('leadFace').replaceChildren();
+  if(s.festive && item) $('leadFace').append(CoroTheme.portrait(item.avatar));
+  if(s.festive && !item) $('cue').textContent='✦   Karaoke dal vivo   ✦';
   $('headline').classList.toggle('song',!!item);
   if(item) $('headline').textContent=item.song.title;
+  else if(s.festive) $('headline').innerHTML='Cena di<br><em>Natale</em>';
   else $('headline').innerHTML='Il palco<br>è <em>tuo.</em>';
   $('sub').textContent=s.error || (item?item.song.artist:s.locked?'Prenotazioni chiuse':'Scegli una canzone dal telefono.');
   const next=s.queue.slice(s.current?0:1);
@@ -109,10 +114,12 @@ function lobby(s) {
   next.slice(0,3).forEach((i,n)=>{
     const span=document.createElement('span');
     span.textContent='0'+(n+1)+'   '+i.names.join(' + ')+'  ·  '+i.song.title;
+    if(s.festive) span.prepend(CoroTheme.portrait(i.avatar));
     $('next').append(span);
   });
 }
 function display(s){
+  CoroTheme.sync(s.festive);
   volume=s.volume;
   const changed=s.current?.id!==current?.id || revision!==s.restart;
   if(changed)load(s);
@@ -126,6 +133,7 @@ function display(s){
     desired=s.playing;
     if(desired){
       banner(current.names.join(' + ')+'  •  '+current.song.title);
+      if(s.festive) $('banner').prepend(CoroTheme.portrait(current.avatar));
       watchdog=setTimeout(()=>{if($('resume').hidden && (isYT ? !ytReady || player.getPlayerState()!==1 : video.paused)) failed=true;},26000);
       play();
     }else{

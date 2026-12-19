@@ -168,3 +168,69 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
         s=await self.post("play",self.luca,id=ident)
         self.assertEqual(s["restart"],1)
         self.assertTrue(s["playing"])
+
+    async def upload(self, who, content, status):
+        r=await self.client.post("/api/theme-pack",data=content,headers={
+            "Host":self.lan,"Origin":"http://"+self.lan,"Content-Type":"application/octet-stream",
+            "Authorization":"Bearer "+who})
+        self.assertEqual(r.status,status,await r.text())
+
+    async def test_theme_access(self):
+        for act in ["theme","forget-theme"]:
+            await self.post(act,self.gia,403,value=True)
+        await self.upload(self.gia,b"zip",403)
+        await self.post("cast",status=401)
+        await self.post("tv-scene",self.gia,403)
+        await self.post("scene",self.luca,404)
+        await self.admin()
+        await self.upload(self.luca,b"wrong zip",400)
+        await self.post("theme",self.luca,400,value=True)
+        self.assertFalse((self.root/"natale.zip").exists())
+
+    async def test_theme_assets(self):
+        from io import BytesIO
+        from hashlib import sha256
+        from zipfile import ZipFile
+        from unittest.mock import patch
+        from party import Party
+        buf=BytesIO()
+        with ZipFile(buf,"w") as archive:
+            archive.writestr("palco.webp",b"scene"*8000)
+            archive.writestr("locandina.jpg",b"poster")
+        data=buf.getvalue()
+        await self.admin()
+        with patch("party.PACK_SHA256",sha256(data).hexdigest()):
+            await self.upload(self.luca,data,200)
+            await self.upload(self.luca,data+b"extra",400)
+            self.assertTrue(Room(self.root).festive)
+            self.assertEqual(Party(self.root).images["cast"][0],b"poster")
+            r=await self.client.post("/api/tv-scene",json={},headers={
+                "Host":self.local,"Origin":"http://"+self.local})
+            self.assertEqual(await r.read(),b"scene"*8000)
+            self.assertEqual(r.headers["Cache-Control"],"no-store")
+            r=await self.client.post("/api/cast",json={},headers={
+                "Host":self.lan,"Origin":"http://"+self.lan,"Authorization":"Bearer "+self.gia})
+            self.assertEqual(await r.read(),b"poster")
+            await self.post("theme",self.luca,value=False)
+            await self.post("cast",self.gia,404)
+            self.assertFalse(Room(self.root).festive)
+            await self.post("theme",self.luca,value=True)
+            await self.post("forget-theme",self.luca)
+            self.assertFalse((self.root/"natale.zip").exists())
+            self.assertFalse(Room(self.root).festive)
+
+    async def test_avatar(self):
+        self.room.festive=True
+        await self.admin()
+        await self.post("add",self.luca,song=self.keys[0])
+        await self.post("add",self.gia,song=self.keys[1])
+        state=await self.post("play",self.luca)
+        other=state["queue"][0]["avatar"]
+        for invalid in [True, -1, 9, "5"]:
+            await self.post("avatar",self.luca,400,value=invalid)
+        for avatar in range(9):
+            state=await self.post("avatar",self.luca,value=avatar)
+            self.assertEqual(state["current"]["avatar"],avatar)
+            self.assertEqual(state["queue"][0]["avatar"],other)
+            self.assertTrue(state["playing"])
+        self.assertEqual(Room(self.root).current["avatar"],8)

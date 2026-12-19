@@ -25,8 +25,8 @@ data="$HOME/.local/share/coro-pi"
 config="$HOME/.config/coro-pi"
 units="$HOME/.config/systemd/user"
 mkdir -p "$app/web" "$units" "$config" "$data" "$HOME/pikaraoke-songs"
-install -m 600 server.py room.py media.py qrcodegen.py pikabase.py LICENSE NOTICE.md "$app/"
-install -m 600 web/* "$app/web/"
+install -m 600 server.py room.py party.py media.py qrcodegen.py pikabase.py LICENSE NOTICE.md "$app/"
+install -m 600 web/*.html web/*.js web/*.css web/icon.svg web/stage.webp "$app/web/"
 install -m 700 run.sh kiosk.sh "$app/"
 if ((yt)); then touch "$config/youtube"; else rm -f "$config/youtube"; fi
 if ((demo)); then

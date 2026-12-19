@@ -7,14 +7,16 @@
 <title>Coro • Karaoke</title>
 <link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/party.css">
+<script src="/party.js" defer></script>
 <script src="/tv.js" defer></script></head>
 <body class="tv">
 <main id="lobby">
 <header><div class="brand"><img src="/icon.svg" alt="">coro<span>.</span></div><div class="right"><span class="online" id="people">Connessione…</span><span id="clock"></span></div></header>
 <section class="welcome">
-  <small id="cue">Karaoke • Live</small>
+  <div id="lead"><span id="leadFace"></span><small id="cue">Karaoke • Live</small></div>
   <h1 id="headline">Il palco<br>è <em>tuo.</em></h1>
-  <p id="sub">Scegli una canzone dal telefono.</p>
+  <div id="ribbon" hidden>✦ &nbsp; 2026 &nbsp; ✦</div><p id="sub">Scegli una canzone dal telefono.</p>
   <div class="join"><div id="qr"></div><div><small>Inquadra per entrare</small><strong id="digits"></strong><span id="url"></span></div></div>
 </section>
 <footer><small>In scaletta</small><div id="next"></div></footer>

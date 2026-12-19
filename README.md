@@ -1,22 +1,43 @@
 # Coro Pi
 
-Karaoke per Raspberry Pi 4 con TV HDMI e telefoni sulla stessa rete. Versione 0.1.0, prima beta. Il server è in Python, la TV usa Chromium e gli ospiti entrano dal browser.
+Karaoke per Raspberry Pi 4 con TV HDMI e telefoni sulla stessa rete. Versione 0.2.0, beta. Il server è in Python, la TV usa Chromium e gli ospiti entrano dal browser.
 
 ![Grafica del palco di Coro Pi](web/stage.webp)
+
+## Aggiorna dalla 0.1.0
+
+Aspetta che termini la prima installazione e concludi il brano in corso. Nel terminale dello stesso utente esegui
+
+```bash
+cd ~/coro-pi && git pull --ff-only && bash update.sh
+```
+
+L'aggiornamento esegue i test, conserva una copia del programma precedente, cambia i file dell'app e riavvia il servizio. Non invoca APT e mantiene le basi, l'avvio automatico, le opzioni YouTube e la scaletta. Se il controllo di avvio fallisce ripristina il codice precedente. Il riavvio interrompe l'audio, cambia i codici e chiude le sessioni. Ricarica la TV con **Ctrl+R**, rientra dal telefono con il nuovo QR e rileggi il PIN gestore con `cat ~/.local/share/coro-pi/gestore.txt`.
+
+### Cena di Natale 2026
+
+Il pacchetto grafico è privato e separato dal repository. Senza pacchetto l'app continua a usare il tema classico.
+
+1. Salva lo ZIP del tema senza estrarlo su un telefono o un computer nella stessa rete del Pi. Lo ZIP del codice GitHub è un file diverso.
+2. Entra nella sala, tocca il nome, abilita la regia con il PIN e tocca nuovamente il nome. Scegli **Importa tema di Natale** e seleziona lo ZIP originale. La grafica cambia su TV e telefoni collegati.
+3. Ogni ospite può toccare il proprio nome e scegliere uno dei nove personaggi per la scaletta e la presentazione del cantante. Il personaggio è assegnato alla sessione e alle sue prenotazioni. I duetti mostrano l'avatar di chi prenota.
+4. La regia può scegliere **Torna al tema classico**, riattivare il tema oppure usare **Rimuovi foto dal Pi**. Il cambio di tema non riavvia il player. Durante i video rimane visibile la base originale, durante i brani audio una versione scurita dello sfondo lascia spazio al testo.
+
+Per ricavare gli avatar, il browser di ogni partecipante riceve la locandina completa. Importa il pacchetto solo in una sala in cui intendi condividere queste immagini. Le immagini non sono nella pagina pubblica di accesso né nel repository.
 
 ## Installazione rapida
 
 Destinazione prevista **Raspberry Pi OS Desktop a 64 bit con labwc**, Chromium, utente normale con accesso a sudo. Il servizio parte quando l'utente accede al sistema. Per accendere il Pi e vedere subito la TV serve l'accesso automatico al desktop. Per un Pi con sistema Lite manca la sessione grafica.
 
-Il repository è privato. Se il Pi ha già accesso al tuo GitHub tramite SSH, esegui dal terminale del desktop del Pi
+Dal terminale del desktop del Pi puoi scaricare il repository pubblico con Git via HTTPS.
 
 ```bash
-git clone git@github.com:lucairr/coro-pi.git
+git clone https://github.com/lucairr/coro-pi.git
 cd coro-pi
 bash install.sh --kiosk --youtube
 ```
 
-In alternativa scarica [lo ZIP di main](https://github.com/lucairr/coro-pi/archive/refs/heads/main.zip) dal browser autenticato, estrailo, apri un terminale nella cartella estratta ed esegui la sola ultima riga. Non eseguire lo script con sudo. Lo script usa sudo solo per APT. Con la versione ZIP puoi cancellare i sorgenti estratti dopo l'installazione.
+In alternativa scarica [lo ZIP di main](https://github.com/lucairr/coro-pi/archive/refs/heads/main.zip) dal browser, estrailo, apri un terminale nella cartella estratta ed esegui la sola ultima riga. Non eseguire lo script con sudo. Lo script usa sudo solo per APT. Con la versione ZIP puoi cancellare i sorgenti estratti dopo l'installazione.
 
 | Opzione | Effetto |
 | --- | --- |
@@ -69,7 +90,7 @@ journalctl --user -u coro-pi -n 40
 systemctl --user restart coro-pi
 ```
 
-Per aggiornare un clone, dalla sua cartella, usa `git pull --ff-only` e ripeti l'installazione con le opzioni volute. Con lo ZIP scarica una versione nuova. Evita aggiornamenti durante una canzone. Riapri la TV per caricare la nuova grafica.
+Per aggiornare un clone usa `git pull --ff-only && bash update.sh` dalla cartella del progetto. Con lo ZIP del codice scarica una versione nuova ed esegui `bash update.sh` dalla cartella estratta. Evita aggiornamenti durante una canzone. Riapri la TV per caricare la nuova grafica.
 
 Per rimuovere l'app, chiudi la TV e usa i comandi seguenti. Rimangono le basi, i pacchetti di sistema, le preferenze, il profilo Chromium e la cronologia sotto la home.
 

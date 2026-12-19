@@ -63,6 +63,11 @@ function row(song, item, number, history=false) {
   const subtitle=item ? item.names.join(' + ')+(history ? (item.complete?'  ·  ♥ '+item.applause:'  ·  Saltato'):'') :
     song.artist+'  ·  '+song.kind;
   meta.append(el('div','title',song.title), el('div','detail',subtitle));
+  if(item && state.festive){
+    cover.className='cover withFace';
+    cover.replaceChildren(CoroTheme.portrait(item.avatar));
+    if(number && !history) cover.append(el('b','place',number));
+  }
   div.append(cover,meta);
   if(!item && source!=='yt') {
     const liked=favorites.has(song.id);
@@ -93,13 +98,23 @@ function tracks(){
 }
 function render(s) {
   state=s;
+  CoroTheme.sync(s.festive,token);
+  $('characters').hidden=!s.festive;
+  $('importTheme').hidden=s.installed;
+  $('switchTheme').hidden=$('forgetTheme').hidden=!s.installed;
+  $('switchTheme').textContent=s.festive?'Torna al tema classico':'Attiva Cena di Natale';
+  $('themeStatus').textContent=s.festive?'Cena di Natale 2026':s.installed?'Tema classico':'Scegli lo ZIP originale. Le immagini saranno visibili agli ospiti in sala.';
+  all('#faces button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s.avatar)));
   $('entry').hidden=true; $('room').hidden=false;
   const current=s.current, first=s.queue[0];
   $('profile').textContent=(s.host?'Regia · ':'')+s.name;
+  if(s.festive) $('profile').prepend(CoroTheme.portrait(s.avatar));
+  $('soloFace').replaceChildren();
+  if(s.festive && (current||first)) $('soloFace').append(CoroTheme.portrait((current||first).avatar));
   $('status').classList.remove('off');
   $('status').textContent=s.online+' in sala';
-  $('live').textContent=current?(s.playing?'Sul palco':'In pausa'):first?'Prossimo turno':'Karaoke live';
-  $('now').textContent=current?.song.title || first?.song.title || 'Il palco è tuo.';
+  $('live').textContent=current?(s.playing?'Sul palco':'In pausa'):first?'Prossimo turno':s.festive?'✦  Karaoke  •  2026':'Karaoke live';
+  $('now').textContent=current?.song.title || first?.song.title || (s.festive?'Cena di Natale':'Il palco è tuo.');
   $('artist').textContent=current?current.names.join(' + '):first?first.names.join(' + '):'Scegli il tuo primo brano.';
   $('clap').textContent=current?('♥  '+(s.clapped?'Applauso inviato':'Applaudi')+'  ·  '+s.applause):first?'Vedi scaletta →':'Scegli un brano ↓';
   $('clap').disabled=!!current && s.clapped;
@@ -118,13 +133,13 @@ function render(s) {
   if(document.activeElement!==$('volume')) $('volume').value=s.volume;
   $('count').textContent=s.queue.length;
   document.querySelector('[data-source=yt]').hidden=!s.youtube;
-  const key=JSON.stringify([s.queue,s.host]);
+  const key=JSON.stringify([s.queue,s.host,s.festive]);
   if(key!==lastQueue) {
     lastQueue=key;
     $('list').replaceChildren(...s.queue.map((item,i)=>row(item.song,item,i+1)));
     if(!s.queue.length) $('list').append(el('p','empty','Nessuno in attesa. Prenota un brano!'));
   }
-  const hist=JSON.stringify(s.history);
+  const hist=JSON.stringify([s.history,s.festive]);
   if(hist!==lastHistory) {
     lastHistory=hist;
     $('history').replaceChildren(...s.history.map(item=>row(item.song,item,'♫',true)));
@@ -220,4 +235,43 @@ $('name').value=localStorage.coroName || '';
 if(/^#\d{6}$/.test(location.hash)){
   $('code').value=location.hash.slice(1); history.replaceState(null,'','/');
 }
+CoroTheme.labels.forEach((label,i)=>{
+  const b=button(label,'','faceButton',()=>command('avatar',{value:i}));
+  b.type='button';
+  b.append(CoroTheme.portrait(i));
+  $('faces').append(b);
+});
+$('importTheme').onclick=()=>$('pack').click();
+$('pack').onchange=async e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if(!file) return;
+  if(file.size>1048576) return toast('Seleziona lo ZIP di Natale originale.');
+  $('importTheme').disabled=true;
+  $('importTheme').textContent='Caricamento…';
+  try {
+    const r=await fetch('/api/theme-pack',{method:'POST',
+      headers:{'Content-Type':'application/octet-stream',Authorization:'Bearer '+token},
+      body:file,signal:AbortSignal.timeout(30000)});
+    if(!r.ok) throw Error((await r.json()).error || 'Caricamento non riuscito');
+    await command('state');
+    $('account').close();
+    toast('Cena di Natale attiva! Tocca il tuo nome per scegliere un personaggio.');
+  }catch(err){toast(err.message);}
+  finally{
+    $('importTheme').disabled=false;
+    $('importTheme').textContent='Importa tema di Natale';
+  }
+};
+$('switchTheme').onclick=async()=>{
+  if(await command('theme',{value:!state.festive})) $('account').close();
+};
+$('forgetTheme').onclick=async()=>{
+  if(confirm('Rimuovere le immagini di Natale dal Raspberry e tornare al tema classico?')){
+    if(await command('forget-theme')) $('account').close();
+  }
+};
 if(token) start();
+fetch('/api/appearance').then(r=>r.json()).then(data=>{
+  if(!state) CoroTheme.skin(data.festive);
+}).catch(()=>{});

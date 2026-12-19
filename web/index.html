@@ -7,10 +7,12 @@
 <title>Coro • Karaoke</title>
 <link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/party.css">
+<script src="/party.js" defer></script>
 <script src="/app.js" defer></script></head>
 <body>
 <main id="entry">
-  <div class="intro"><div class="brand"><img src="/icon.svg" alt="">coro<span>.</span></div><div class="slogan">Una stanza.<br><em>Mille voci.</em></div></div>
+  <div class="intro"><div class="brand"><img src="/icon.svg" alt="">coro<span>.</span></div><div class="seasonTitle">Cena di<br><em>Natale</em><b>✦ &nbsp; 2026 &nbsp; ✦</b></div><div class="slogan">Una stanza.<br><em>Mille voci.</em></div></div>
   <form id="login">
     <small>Karaoke • Accesso ospiti</small><h1>Entra in sala</h1>
     <label>Nome d’arte<input id="name" required autocomplete="nickname" maxlength="24" placeholder="Come ti chiami?"></label>
@@ -21,7 +23,7 @@
 <main id="room" hidden>
   <header><div class="brand"><img src="/icon.svg" alt="">coro<span>.</span></div><div class="right"><span class="online" id="status"></span><button id="profile" class="chip"></button></div></header>
   <section id="hero">
-    <small id="live"></small>
+    <div id="onAir"><span id="soloFace"></span><small id="live"></small></div>
     <h1 id="now"></h1><p id="artist"></p>
     <div id="timeline"><progress max="1" value="0"></progress><span></span></div>
     <button id="clap" class="primary"></button>
@@ -58,9 +60,18 @@
 </form></dialog>
 <dialog id="account"><form id="unlock">
   <button type="button" class="close" aria-label="Chiudi">×</button><small>La tua serata</small><h2 id="who"></h2>
+  <div id="characters" hidden><small>Il tuo personaggio</small><div id="faces"></div></div>
   <div id="guest"><label>Codice gestore<input id="pin" inputmode="numeric" type="password" maxlength="8" pattern="[0-9]{8}" placeholder="8 cifre" autocomplete="off"></label>
   <button class="primary">Abilita regia</button></div>
-  <div id="manager"><button class="chip" type="button" id="scan">Aggiorna libreria</button>
+  <div id="manager">
+    <section id="themeControls">
+      <small>Tema della serata</small>
+      <p id="themeStatus"></p>
+      <input id="pack" type="file" accept=".zip,application/zip" hidden>
+      <button type="button" class="chip" id="importTheme">Importa tema di Natale</button>
+      <button type="button" class="chip" id="switchTheme" hidden></button>
+      <button type="button" class="link" id="forgetTheme" hidden>Rimuovi foto dal Pi</button>
+    </section><button class="chip" type="button" id="scan">Aggiorna libreria</button>
   <button class="chip" type="button" id="reset">Nuova serata</button></div>
   <button type="button" class="link" id="leave">Esci dalla sala</button>
 </form></dialog>

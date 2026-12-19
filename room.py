@@ -32,6 +32,7 @@ class Room:
         self.current = state.get("current")
         self.history = state.get("history", [])
         self.volume = state.get("volume", 80)
+        self.festive = state.get("festive", False)
         self.playing = False
         self.locked = False
         self.restart = 0
@@ -46,7 +47,7 @@ class Room:
     def save(self):
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(dict(queue=self.queue, current=self.current,
-                                       history=self.history, volume=self.volume)))
+                                       history=self.history, volume=self.volume, festive=self.festive)))
         tmp.replace(self.path)
 
     def join(self, name):
@@ -54,7 +55,7 @@ class Room:
         check(1 <= len(name) <= 24, "Nome da 1 a 24 caratteri")
         check(len(self.guests) < 200, "Sala piena")
         session = token()
-        self.guests[session] = dict(name=name, host=False, owner=token(), active=time.monotonic())
+        self.guests[session] = dict(name=name, host=False, avatar=secrets.randbelow(9), owner=token(), active=time.monotonic())
         return session
 
     def snapshot(self, guest=None):
@@ -69,7 +70,7 @@ class Room:
                     playing=self.playing, volume=self.volume, restart=self.restart,
                     locked=self.locked, applause=len(self.applause), error=self.error,
                     clapped=bool(guest and guest["owner"] in self.applause),
-                    name=guest["name"] if guest else "", host=bool(guest and guest["host"]),
+                    avatar=guest["avatar"] if guest else 0, name=guest["name"] if guest else "", host=bool(guest and guest["host"]),
                     online=sum(now - g["active"] < 15 for g in self.guests.values()),
                     tv=now-self.tv_seen < 6, progress=self.progress)
 
@@ -92,7 +93,7 @@ class Room:
         if self.current:
             turns.update(n.casefold() for n in self.current["names"])
         index = position(self.queue, turns, names)
-        self.queue.insert(index, dict(song=song, names=names, owner=guest["owner"], id=token()))
+        self.queue.insert(index, dict(song=song, names=names, avatar=guest["avatar"], owner=guest["owner"], id=token()))
         self.save()
 
     def advance(self, completed):
@@ -109,6 +110,15 @@ class Room:
         ident = body.get("id")
         if act in ("clap", "restart", "pause", "skip", "play"):
             check(ident == (self.current or {}).get("id"), "Brano cambiato", 409)
+        if act == "avatar":
+            value = body.get("value")
+            check(self.festive and type(value) is int and 0 <= value < 9)
+            guest["avatar"] = value
+            for item in self.queue + ([self.current] if self.current else []):
+                if item["owner"] == guest["owner"]:
+                    item["avatar"] = value
+            self.save()
+            return
         if act == "clap":
             check(self.current, "Nessuno sul palco")
             self.applause.add(guest["owner"])

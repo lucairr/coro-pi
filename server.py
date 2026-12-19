@@ -14,6 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from aiohttp import web
+from party import Party, LIMIT
 from media import scan, lyrics, search_youtube
 from pikabase import get_youtube_id_from_url, YOUTUBE_ID_PATTERN
 from qrcodegen import QrCode
@@ -21,7 +22,7 @@ from room import Room, Problem, check
 
 WEB = Path(__file__).resolve().parent / "web"
 LOCAL = {"localhost", "127.0.0.1"}
-FILES = {"app.js", "tv.js", "style.css", "stage.webp", "icon.svg"}
+FILES = {"app.js", "tv.js", "style.css", "stage.webp", "icon.svg", "party.js", "party.css"}
 
 
 def allowed_ip(ip):
@@ -53,6 +54,11 @@ def qr(url):
 
 def make_app(room, root, ip, port, youtube=False):
     catalog = scan(root)
+    party = Party(room.path.parent)
+    room.festive = room.festive and bool(party.images)
+
+    def theme_info():
+        return dict(festive=room.festive, installed=bool(party.images))
     binary = shutil.which("yt-dlp") if youtube else None
     address = f"http://{ip}:{port}"
     hosts = {f"{h}:{port}" for h in LOCAL | {ip}}
@@ -77,7 +83,9 @@ def make_app(room, root, ip, port, youtube=False):
                 check(req.remote == "127.0.0.1" and host.split(":")[0] in LOCAL, "Solo sul Pi", 403)
             if req.method == "POST":
                 check(req.headers.get("Origin") == "http://" + host, "Origine non valida", 403)
-                check(req.content_type == "application/json", "Formato non valido", 415)
+                expected = "application/octet-stream" if req.path == "/api/theme-pack" else "application/json"
+                check(req.content_type == expected, "Formato non valido", 415)
+                check("Content-Encoding" not in req.headers, "Compressione non ammessa", 415)
                 rate(req, "post", 160, 10)
             response = await handler(req)
         except Problem as e:
@@ -90,7 +98,7 @@ def make_app(room, root, ip, port, youtube=False):
         response.headers.update({
             "Content-Security-Policy": "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; "
             "object-src 'none'; form-action 'none'; script-src 'self'" + yt +
-            "; frame-src 'self'" + yt + "; img-src 'self' data:; style-src 'self' 'unsafe-inline'",
+            "; frame-src 'self'" + yt + "; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'",
             "Referrer-Policy": "strict-origin-when-cross-origin",
             "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin",
             "Cache-Control": "private, max-age=3600" if req.path == "/stage.webp" else "no-store",
@@ -115,9 +123,32 @@ def make_app(room, root, ip, port, youtube=False):
             return web.json_response(await asyncio.to_thread(lyrics, path.with_suffix(".lrc")))
         return web.FileResponse(path)
 
+    async def appearance(req):
+        return web.json_response({"festive": room.festive})
+
     async def api(req):
         nonlocal catalog
         action = req.match_info["action"]
+        guest = room.guests.get(req.headers.get("Authorization", "").removeprefix("Bearer "))
+        if action in ("scene", "cast", "tv-scene", "tv-cast"):
+            # /api/tv* paths are also constrained to loopback by guard().
+            check(action.startswith("tv-") or guest, "Rientra nella sala", 401)
+            check(room.festive, "Tema non attivo", 404)
+            payload, mime = party.images[action.removeprefix("tv-")]
+            return web.Response(body=payload, content_type=mime)
+        if action == "theme-pack":
+            check(guest and guest["host"], "Solo il gestore", 403)
+            rate(req, "pack", 4)
+            check(req.content_length and req.content_length <= LIMIT, "Pacchetto troppo grande o vuoto", 413)
+            data = bytearray()
+            async for chunk in req.content.iter_chunked(32768):
+                check(len(data) + len(chunk) <= LIMIT, "Pacchetto troppo grande", 413)
+                data.extend(chunk)
+            check(guest in room.guests.values(), "Sessione scaduta", 401)
+            party.install(bytes(data))
+            room.festive = True
+            room.save()
+            return web.json_response(theme_info())
         body = await req.json()
         check(isinstance(body, dict))
         def field(key):
@@ -133,9 +164,8 @@ def make_app(room, root, ip, port, youtube=False):
             return web.json_response(dict(token=room.join(field("name"))))
         if action == "tv":
             room.heartbeat(body)
-            return web.json_response(dict(**room.snapshot(), code=room.code, url=address,
+            return web.json_response(dict(**room.snapshot(), **theme_info(), code=room.code, url=address,
                                           qr=qr(address + "/#" + room.code), youtube=youtube))
-        guest = room.guests.get(req.headers.get("Authorization", "").removeprefix("Bearer "))
         check(guest, "Rientra nella sala", 401)
         guest["active"] = time.monotonic()
         if action == "leave":
@@ -144,6 +174,17 @@ def make_app(room, root, ip, port, youtube=False):
         if action == "host":
             pin(room.host)
             guest["host"] = True
+        elif action == "theme":
+            check(guest["host"], "Solo il gestore", 403)
+            check(type(body.get("value")) is bool)
+            check(not body["value"] or party.images, "Importa prima lo ZIP di Natale")
+            room.festive = body["value"]
+            room.save()
+        elif action == "forget-theme":
+            check(guest["host"], "Solo il gestore", 403)
+            party.forget()
+            room.festive = False
+            room.save()
         elif action == "catalog":
             return web.json_response([item[0] for item in catalog.values()])
         elif action == "search":
@@ -179,10 +220,10 @@ def make_app(room, root, ip, port, youtube=False):
                 catalog = await asyncio.to_thread(scan, root)
         elif action != "state":
             room.action(guest, action, body)
-        return web.json_response(dict(**room.snapshot(guest), youtube=youtube, search=bool(binary)))
+        return web.json_response(dict(**room.snapshot(guest), **theme_info(), youtube=youtube, search=bool(binary)))
 
     app = web.Application(middlewares=[guard], client_max_size=4096)
-    app.add_routes([web.get("/", file), web.get("/tv", file), web.get("/{file}", file),
+    app.add_routes([web.get("/api/appearance", appearance), web.get("/", file), web.get("/tv", file), web.get("/{file}", file),
                     web.get("/media/{key}", media), web.get("/media/{key}/lyrics", media),
                     web.post("/api/{action}", api)])
     return app

@@ -1,0 +1,115 @@
+/* Party controls also work with the original Coro palette. */
+.seasonTitle,.portrait,#leadFace:empty,#soloFace:empty{display:none}
+#themeControls{border-block:1px solid var(--line);margin:18px 0;padding:16px 0 4px}
+#themeStatus{font-size:.9rem;margin-top:8px}
+#manager #importTheme,#manager #switchTheme{color:#ffe7b0;border-color:#e4b45c80;background:#453627}
+#forgetTheme{font-size:.85rem;margin:-4px auto 4px}
+#onAir,#lead{display:flex;align-items:center;gap:.7em}
+#account{max-height:90vh;max-height:90dvh;overflow-y:auto}
+#account .close{background:var(--panel);border-radius:100%}
+#characters{padding-top:10px}
+#faces{display:grid;grid-template-columns:repeat(5,1fr);margin:10px auto 18px;gap:8px}
+.faceButton{padding:3px;aspect-ratio:1;border:2px solid transparent;border-radius:50%;min-width:0;background:#ffffff0b}
+.faceButton[aria-pressed=true]{border-color:#ffce6d;box-shadow:0 0 0 2px #ffd07544}
+.hasArt .portrait{display:inline-block;background-image:var(--cast);background-repeat:no-repeat;aspect-ratio:1;width:100%;border-radius:50%;vertical-align:middle;box-shadow:0 0 0 1px #ffdb9085;flex-shrink:0}
+.xmas{
+  color-scheme:dark;--bg:#071915;--muted:#b3cbc0;--panel:#102b22;--line:#f6d59624;--pink:#ffd68b;
+  --gold:#ffd183;--ivory:#fff5da;--red:#cb2527;
+  --scene:radial-gradient(ellipse at 75% 4%,#346441,#0e2b23 60%,#071715);
+}
+.xmas body{color:var(--ivory)}
+.xmas .brand img{filter:hue-rotate(15deg) saturate(1.45)}
+.xmas small,.xmas #following,.xmas .link,.xmas #heart,.xmas #deck #lock,.xmas .save.on,.xmas button:hover{color:var(--gold)}
+.xmas .primary,.xmas .round,.xmas #resume{
+  background:linear-gradient(120deg,#bc141d,#e03c29);color:#fff9e8;
+  box-shadow:inset 0 1px #ffd59866,0 6px 22px #53000044
+}
+.xmas .chip.selected{background:#ffde9a;color:#14251e}
+.xmas #deck input{accent-color:#ed493a}
+.xmas dialog,.xmas #toast{background:var(--panel);color:var(--ivory)}
+.xmas #entry .slogan{display:none}
+.xmas .intro{
+  background:
+    radial-gradient(ellipse at bottom,#020a0788,transparent 58%),
+    radial-gradient(circle at 75% 28%,#ffb21f44,transparent 23%),
+    linear-gradient(130deg,#081c13e0,#16352480),url(/stage.webp) 72% 45%/cover
+}
+.xmas .seasonTitle,.xmas #headline:not(.song){
+  display:block;font:700 clamp(46px,6.2vw,128px)/.87 Georgia,"Liberation Serif",serif;
+  letter-spacing:-.05em;color:var(--ivory);text-shadow:0 .06em .26em #0009
+}
+.xmas .seasonTitle em,.xmas #headline em{color:var(--ivory);font-size:1.16em;font-weight:700}
+.xmas .seasonTitle b,.xmas #ribbon{
+  width:fit-content;padding:.28em 1.7em;margin:1.1em 0;
+  background:linear-gradient(90deg,#a80e19,#e53327 48%,#ac161c);
+  color:#fff1cf;font:700 1.85vw/1.1 Georgia,serif;letter-spacing:.1em;
+  clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)
+}
+.xmas .seasonTitle b{font-size:clamp(15px,1.8vw,30px)}
+.xmas #room{max-width:950px}
+.xmas #hero{
+  position:relative;overflow:hidden;background:
+    linear-gradient(90deg,#06150ff5 0%,#06150fed 26%,#06150faa 46%,#0716120a 75%),
+    var(--scene) right 34% / auto 130% no-repeat,#06150f;
+  border:1px solid #e8ad4c50
+}
+.xmas #hero h1{font-family:Georgia,"Liberation Serif",serif;color:var(--ivory);letter-spacing:-.035em}
+.xmas #hero p{color:#efe4c8}
+.xmas #hero>*{max-width:54%}
+.xmas #profile{max-width:36vw;padding:4px 12px 4px 5px}
+.xmas #profile .portrait{width:30px;margin-right:8px}
+.xmas #soloFace .portrait{width:36px}
+.xmas #leadFace .portrait{width:4.7vw;border:2px solid var(--gold)}
+.xmas #lead{gap:1vw}
+.xmas #lead #cue,.xmas #onAir #live{min-width:0}
+.xmas .cover{background:linear-gradient(145deg,#b03722,#6a1114);color:#ffdc95}
+.xmas .c1{background:linear-gradient(145deg,#668760,#134038)}
+.xmas .c2{background:linear-gradient(145deg,#96723f,#522716)}
+.xmas .c3{background:linear-gradient(145deg,#2c6861,#18342d)}
+.xmas .withFace{position:relative;background:var(--panel);border-radius:50%;display:block}
+.place{position:absolute;bottom:-2px;right:-3px;background:#a31919;border:1px solid var(--gold);color:white;min-width:1.65em;text-align:center;border-radius:50%;font-size:12px;line-height:1.55}
+.xmas #lobby{
+  background:
+    linear-gradient(0deg,#020c09 0%,#020c09c7 9%,transparent 24%),
+    linear-gradient(90deg,#00150ed9,transparent 43%),
+    var(--scene) center center/100% 100% no-repeat,#051610;
+  padding:0 4vw
+}
+.xmas .tv header{padding:4.5vh 0 1vh;text-shadow:0 2px 6px #000}
+.xmas .tv header .right{border-radius:3em;background:#041611dd;padding:.45em 1em;gap:1.5vw}
+.xmas .tv .online{background:none;padding:0}
+.xmas .welcome{max-width:34vw;margin:0}
+.xmas #headline:not(.song){font-size:min(7vw,12vh);margin:2.6vh 0 0}
+.xmas #headline.song{font-size:min(4.5vw,7.8vh);-webkit-line-clamp:3}
+.xmas #ribbon{margin:2.2vh 0 1.7vh;font-size:min(1.75vw,3vh)}
+.xmas .tv #sub{font-size:1.42vw;color:#f8eaca}
+.xmas .join{gap:1.1vw;margin-top:3vh}
+.xmas .join strong{font-size:3.1vw;color:var(--ivory);letter-spacing:.045em}
+.xmas .join small{font-size:.88vw}
+.xmas .join span{color:#fcddad;font-size:1.21vw}
+.xmas #next{color:var(--ivory)}
+.xmas #next .portrait,.xmas #banner .portrait{width:2.35em;margin-right:.65em}
+.xmas #next>span{display:inline-block;line-height:2.5em}
+.xmas footer{padding:1.65vh 0;min-height:10vh;font-size:1.34vw}
+.xmas #banner,.xmas #heart{background:#10231bf5;border:1px solid #deae6399}
+.xmas #banner{max-width:76vw}
+.xmas #words{background:linear-gradient(#04120fbf,#040f0de8),var(--scene) center/cover;text-shadow:0 3px 20px #000}
+@media (max-width:700px){
+  .xmas .seasonTitle{font-size:clamp(37px,10vw,52px)}
+  .xmas .seasonTitle b{margin:.8em 0 0}
+  .xmas #hero{background-size:cover,auto 100%;background-position:center,65% center;
+    background-image:linear-gradient(90deg,#04130ff7 0%,#04130fdb 36%,#04130f22 77%),var(--scene)}
+  .xmas #hero>*{max-width:66%}
+  .xmas #hero #onAir{max-width:88%}
+  .xmas #artist,.xmas #now,.xmas #onAir{text-shadow:0 2px 6px #000}
+  .xmas #hero h1{font-size:30px}
+  .xmas #profile{max-width:38vw}
+  .xmas #soloFace .portrait{width:28px}
+  .xmas #account{padding:24px}
+}
+@media (max-width:370px){
+  #faces{grid-template-columns:repeat(3,1fr);max-width:188px}
+  .xmas .right{gap:5px}
+  .xmas #profile .portrait{width:24px;margin-right:5px}
+  .xmas .brand{font-size:26px}
+}

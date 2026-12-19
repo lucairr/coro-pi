@@ -10,3 +10,12 @@ serata.json
 *.lrc
 *.webm
 .DS_Store
+
+# Local-only party artwork and archives
+*.zip
+*.jpg
+*.JPG
+*.jpeg
+*.png
+*.webp
+!web/stage.webp
