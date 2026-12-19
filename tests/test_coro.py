@@ -234,3 +234,20 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(state["queue"][0]["avatar"],other)
             self.assertTrue(state["playing"])
         self.assertEqual(Room(self.root).current["avatar"],8)
+
+    async def test_tv_invitation(self):
+        from server import qr
+        for festive in [False, True]:
+            self.room.festive=festive
+            self.room.code="012345" if festive else "789012"
+            r=await self.client.get("/tv",headers={"Host":self.local})
+            html=await r.text()
+            self.assertIn(qr("http://"+self.lan+"/#"+self.room.code),html)
+            self.assertIn(self.room.code[:3]+" "+self.room.code[3:],html)
+            self.assertIn('path fill="#000"',html)
+            self.assertIn('fill="white"',html)
+            self.assertEqual(r.headers["Cache-Control"],"no-store")
+            r=await self.client.get("/",headers={"Host":self.lan})
+            self.assertNotIn(self.room.code,await r.text())
+        css=await self.client.get("/style.css",headers={"Host":self.local})
+        self.assertIn("#qr svg path{fill:#000}",await css.text())

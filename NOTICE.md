@@ -1,6 +1,6 @@
 # Origine del codice
 
-Coro Pi 0.2.0, 19 dicembre 2026. Distribuito sotto GNU GPL versione 3, vedi LICENSE.
+Coro Pi 0.2.1, 19 dicembre 2026. Distribuito sotto GNU GPL versione 3, vedi LICENSE.
 
 La base di riferimento è [PiKaraoke 1.23.0](https://github.com/vicwomg/pikaraoke/tree/879c3e5f34f4045b7c37ee9e3b2d19acb6e29532), di Vic Wong e collaboratori, GPL v3. In pikabase.py sono stati adattati il calcolo della posizione nella coda da pikaraoke/lib/queue_manager.py, la normalizzazione Unicode da pikaraoke/lib/singer_manager.py e il riconoscimento degli ID video da pikaraoke/lib/youtube_dl.py. Il 19 dicembre 2026 le funzioni sono state rese indipendenti da Flask, modificando il computo dei turni per le coppie, eliminando i nomi esenti e rimuovendo la registrazione dei link errati. Il server, la persistenza, il client web e il player sono nuovi. Coro Pi è un progetto derivato indipendente.
 

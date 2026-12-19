@@ -9,7 +9,7 @@ button:active{transform:scale(.97)}
 button:disabled{opacity:.55;cursor:default}
 button:hover{color:#ffaabb}
 button:focus-visible,input:focus-visible{outline:2px solid #ff88a0;outline-offset:3px}
-svg{fill:currentColor;width:24px;vertical-align:middle}
+button svg{fill:currentColor;width:24px;vertical-align:middle}
 .brand,.right,header,.join,#deck,nav,#sources,#find,.row,.online,#timeline,.chip,.primary{display:flex;align-items:center}
 .brand{font-size:36px;font-weight:900;letter-spacing:-.07em;line-height:1}
 .brand img{width:1.04em;margin-right:.24em}
@@ -93,7 +93,11 @@ dialog::backdrop{background:#07050bd6}
 .tv h1.song{font-size:5.2vw;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.08}
 .tv p{font-size:1.7vw;color:#e5d6e7;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .join{gap:1.8vw;margin-top:4.2vh}
-#qr,#qr svg{width:min(12vw,21vh);height:min(12vw,21vh);border-radius:1vw}
+#qr{flex:none;color:#000;background:#fff;border-radius:.65vw;overflow:hidden}
+#qr,#qr svg{width:min(14vw,23vh);height:min(14vw,23vh)}
+#qr svg{display:block;forced-color-adjust:none}
+#qr svg path{fill:#000}
+#qr svg rect{fill:#fff}
 .join strong{font-size:3.8vw;display:block;line-height:1.2;letter-spacing:.09em}
 .join span{font-size:1.32vw;color:#efdae7}
 footer,#next{display:flex;align-items:center;gap:2.2vw}

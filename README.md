@@ -1,6 +1,6 @@
 # Coro Pi
 
-Karaoke per Raspberry Pi 4 con TV HDMI e telefoni sulla stessa rete. Versione 0.2.0, beta. Il server è in Python, la TV usa Chromium e gli ospiti entrano dal browser.
+Karaoke per Raspberry Pi 4 con TV HDMI e telefoni sulla stessa rete. Versione 0.2.1, beta. Il server è in Python, la TV usa Chromium e gli ospiti entrano dal browser.
 
 ![Grafica del palco di Coro Pi](web/stage.webp)
 

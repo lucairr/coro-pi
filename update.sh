@@ -25,7 +25,7 @@ fi
 if mv "$tmp" "$app" && systemctl --user start coro-pi; then
     for attempt in {1..50}; do
         if systemctl --user is-active --quiet coro-pi && curl --noproxy '*' -fsS http://127.0.0.1:8787/api/appearance >/dev/null 2>&1; then
-            echo "Coro 0.2.0 pronto. Aggiorna la TV con Ctrl+R e rientra dal telefono."
+            echo "Coro 0.2.1 pronto. Aggiorna la TV con Ctrl+R e rientra dal telefono."
             echo 'PIN della regia: cat ~/.local/share/coro-pi/gestore.txt'
             echo "Versione precedente in $backup/app"
             exit 0

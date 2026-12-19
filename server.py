@@ -49,7 +49,7 @@ def qr(url):
     d = "".join(f"M{x} {y}h1v1h-1z" for y in range(n) for x in range(n) if q.get_module(x,y))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 {n+8} {n+8}" '
             f'shape-rendering="crispEdges"><rect x="-4" y="-4" width="{n+8}" height="{n+8}" '
-            f'fill="white"/><path d="{d}"/></svg>')
+            f'fill="white"/><path fill="#000" d="{d}"/></svg>')
 
 
 def make_app(room, root, ip, port, youtube=False):
@@ -105,10 +105,18 @@ def make_app(room, root, ip, port, youtube=False):
         })
         return response
 
+    tv_template = (WEB / "tv.html").read_text(encoding="utf-8")
+
     async def file(req):
         name = req.match_info.get("file")
-        if req.path in ("/", "/tv"):
-            name = "tv.html" if req.path == "/tv" else "index.html"
+        if req.path == "/tv":
+            # Make the invitation visible even before the first player heartbeat.
+            page = (tv_template.replace("<!--QR-->", qr(address + "/#" + room.code))
+                    .replace("<!--CODE-->", room.code[:3] + " " + room.code[3:])
+                    .replace("<!--ADDRESS-->", f"{ip}:{port}"))
+            return web.Response(text=page, content_type="text/html")
+        if req.path == "/":
+            name = "index.html"
         else:
             check(name in FILES, "File non trovato", 404)
         return web.FileResponse(WEB / name)
