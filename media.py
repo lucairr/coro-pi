@@ -27,6 +27,34 @@ def lyrics(path):
     return sorted((max(0, t-offset), s) for t, s in lines)[:2500]
 
 
+# Delimit only spaced dashes, so names such as AC-DC remain intact.
+SEPARATOR = re.compile(r"\s+[-–—]\s+")
+VIDEO_ID = re.compile(r"(?:---[A-Za-z0-9_-]{11}|\s+\[[A-Za-z0-9_-]{11}\])$")
+TAG = re.compile(
+    r"(?:\s+[-–—|]\s+|\s*[\[(]\s*)"
+    r"(?:(?:base\s+|versione\s+)?karaoke\b|base\s+(?:musicale|strumentale)\b|"
+    r"strumentale\b|instrumental\b|fair\s+use\b|backing\s+track\b|"
+    r"senza\s+voce\b|con\s+testo\b)",
+    re.I,
+)
+
+
+def song_labels(stem):
+    """Parse local filenames only. A technical suffix is never the main title."""
+    name = VIDEO_ID.sub("", stem.strip()).strip() or stem
+    parts = SEPARATOR.split(name, maxsplit=1)
+    if len(parts) == 1:
+        artist, title = "Base locale", name
+    else:
+        artist, title = parts
+    # Match the start of a trailing label, including nested tags such as
+    # "(Karaoke - Strumentale) [base karaoke]" and " - Karaoke (Fair Use)".
+    tag = TAG.search(title)
+    if tag and title[:tag.start()].strip():
+        title = title[:tag.start()].rstrip()
+    return artist, title or name
+
+
 def scan(root: Path):
     result = {}
     for path in sorted(root.rglob("*")):
@@ -36,10 +64,9 @@ def scan(root: Path):
         if not path.resolve().is_relative_to(root.resolve()):
             continue
         key = hashlib.sha256(str(path.relative_to(root)).encode()).hexdigest()[:20]
-        name = re.sub(r"(?:---| \[)[\w-]{11}\]?$", "", path.stem)
-        artist, _, title = name.rpartition(" - ")
+        artist, title = song_labels(path.stem)
         lrc = path.with_suffix(".lrc")
-        result[key] = (dict(id=key, title=title or name, artist=artist or "Base locale",
+        result[key] = (dict(id=key, title=title, artist=artist,
                             kind="Video" if ext in {".mp4", ".webm"} else
                             "LRC" if lrc.is_file() and not lrc.is_symlink() else "Audio"), path)
     return result

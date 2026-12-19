@@ -57,10 +57,16 @@ function book(song) {
   $('partner').value='';
   $('book').showModal();
 }
+function performerLine(item) {
+  const {artist,kind}=item.song;
+  const showArtist=artist && artist!=='Base locale' && kind!=='YouTube';
+  const singers=item.names.join(' + ');
+  return showArtist ? artist+' · '+(item.names.length>1?'Cantano ':'Canta ')+singers : singers;
+}
 function row(song, item, number, history=false) {
   const div=el('div','row',''), meta=el('div','meta','');
   const cover=el('div','cover c'+(song.id.charCodeAt(song.id.length-1)%4),number || '♫');
-  const subtitle=item ? item.names.join(' + ')+(history ? (item.complete?'  ·  ♥ '+item.applause:'  ·  Saltato'):'') :
+  const subtitle=item ? performerLine(item)+(history ? (item.complete?'  ·  ♥ '+item.applause:'  ·  Saltato'):'') :
     song.artist+'  ·  '+song.kind;
   meta.append(el('div','title',song.title), el('div','detail',subtitle));
   if(item && state.festive){
@@ -115,7 +121,7 @@ function render(s) {
   $('status').textContent=s.online+' in sala';
   $('live').textContent=current?(s.playing?'Sul palco':'In pausa'):first?'Prossimo turno':s.festive?'✦  Karaoke  •  2026':'Karaoke live';
   $('now').textContent=current?.song.title || first?.song.title || (s.festive?'Cena di Natale':'Il palco è tuo.');
-  $('artist').textContent=current?current.names.join(' + '):first?first.names.join(' + '):'Scegli il tuo primo brano.';
+  $('artist').textContent=(current||first)?performerLine(current||first):'Scegli il tuo primo brano.';
   $('clap').textContent=current?('♥  '+(s.clapped?'Applauso inviato':'Applaudi')+'  ·  '+s.applause):first?'Vedi scaletta →':'Scegli un brano ↓';
   $('clap').disabled=!!current && s.clapped;
   $('notice').hidden=false;

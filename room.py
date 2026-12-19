@@ -50,6 +50,23 @@ class Room:
                                        history=self.history, volume=self.volume, festive=self.festive)))
         tmp.replace(self.path)
 
+    def refresh_labels(self, catalog):
+        """Refresh local labels in saved turns without changing playback or order."""
+        changed = False
+        for item in [self.current, *self.queue, *self.history]:
+            if not item:
+                continue
+            song = item["song"]
+            entry = catalog.get(song["id"])
+            if not entry:
+                continue
+            metadata = entry[0]
+            if (song["title"], song["artist"]) != (metadata["title"], metadata["artist"]):
+                song.update(title=metadata["title"], artist=metadata["artist"])
+                changed = True
+        if changed:
+            self.save()
+
     def join(self, name):
         name = normalize_name(name)
         check(1 <= len(name) <= 24, "Nome da 1 a 24 caratteri")

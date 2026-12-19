@@ -4,13 +4,28 @@ from pathlib import Path
 
 from aiohttp.test_utils import TestClient, TestServer
 
-from media import scan, lyrics
+from media import scan, lyrics, song_labels
 from pikabase import normalize_name, position
 from room import Room
 from server import make_app
 
 
 class MediaTest(unittest.TestCase):
+    def test_local_song_labels(self):
+        for stem, expected in [
+            ("883 - GLI ANNI - Karaoke (Fair Use)", ("883", "GLI ANNI")),
+            ("883 – Gli anni – KARAOKE (Fair Use) [0ab3cD56_Xz]", ("883", "Gli anni")),
+            ("Gruppo - Brano (Karaoke - STRUMENTALE) [base karaoke]", ("Gruppo","Brano")),
+            ("AC-DC - Rock - Live 2026", ("AC-DC","Rock - Live 2026")),
+            ("ANNA - 30°C - BBE", ("ANNA","30°C - BBE")),
+            ("Artista - Karaoke", ("Artista","Karaoke")),
+            ("Senza artista [Base Karaoke]", ("Base locale","Senza artista")),
+            ("Titolo (feat. Ada)", ("Base locale","Titolo (feat. Ada)")),
+            ("Duo - Città---ab1Cd23EF45", ("Duo","Città")),
+        ]:
+            with self.subTest(stem=stem):
+                self.assertEqual(song_labels(stem),expected)
+
     def test_singer(self):
         self.assertEqual(normalize_name(" A\u0300  B \u200b"), "À B")
 
@@ -251,3 +266,44 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn(self.room.code,await r.text())
         css=await self.client.get("/style.css",headers={"Host":self.local})
         self.assertIn("#qr svg path{fill:#000}",await css.text())
+
+    async def test_rescan_local_labels(self):
+        await self.admin()
+        path=self.root/"883 - GLI ANNI - Karaoke (Fair Use).mp4"
+        path.write_bytes(b"fixture")
+        await self.post("scan",self.luca)
+        songs=await self.post("catalog",self.gia)
+        song=next(entry for entry in songs if entry["artist"]=="883")
+        self.assertEqual(song["title"],"GLI ANNI")
+        await self.post("add",self.luca,song=song["id"])
+        await self.post("play",self.luca)
+        self.room.current["song"]=dict(song,title="Karaoke (Fair Use)",artist="883 - GLI ANNI")
+        state=await self.post("scan",self.luca)
+        self.assertTrue(state["playing"])
+        self.assertEqual(state["current"]["song"],song)
+        self.assertEqual(path.read_bytes(),b"fixture")
+        tv=await self.post("tv",host=self.local)
+        self.assertEqual(tv["current"]["song"],song)
+
+    async def test_saved_local_turns_repaired_on_start(self):
+        from hashlib import sha256
+        filename="883 - GLI ANNI - Karaoke (Fair Use).mp4"
+        (self.root/filename).touch()
+        key=sha256(filename.encode()).hexdigest()[:20]
+        old=dict(title="Karaoke (Fair Use)",artist="883 - GLI ANNI",kind="Video",id=key)
+        def turn(ident):
+            return dict(id=ident,names=["Ada"],owner="old",avatar=7,song=old.copy())
+        self.room.current=turn("live")
+        self.room.queue=[turn("next"),turn("online")]
+        self.room.queue[1]["song"].update(id="yt-abcdefghijk",kind="YouTube",title="Original")
+        self.room.history=[dict(turn("past"),complete=True,applause=4)]
+        self.room.save()
+        restored=Room(self.root)
+        make_app(restored,self.root,"127.0.0.1",8787)
+        saved=Room(self.root)
+        self.assertEqual([x["id"] for x in saved.queue],["next","online"])
+        self.assertEqual(saved.queue[1]["song"]["title"],"Original")
+        for item in [saved.current,saved.queue[0],saved.history[0]]:
+            self.assertEqual(item["song"],dict(old,title="GLI ANNI",artist="883"))
+            self.assertEqual(item["avatar"],7)
+        self.assertEqual(saved.history[0]["applause"],4)

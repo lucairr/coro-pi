@@ -1,10 +1,10 @@
 # Coro Pi
 
-Karaoke per Raspberry Pi 4 con TV HDMI e telefoni sulla stessa rete. Versione 0.2.1, beta. Il server è in Python, la TV usa Chromium e gli ospiti entrano dal browser.
+Karaoke per Raspberry Pi 4 con TV HDMI e telefoni sulla stessa rete. Versione 0.2.2, beta. Il server è in Python, la TV usa Chromium e gli ospiti entrano dal browser.
 
 ![Grafica del palco di Coro Pi](web/stage.webp)
 
-## Aggiorna dalla 0.1.0
+## Aggiorna una versione già installata
 
 Aspetta che termini la prima installazione e concludi il brano in corso. Nel terminale dello stesso utente esegui
 
@@ -65,6 +65,8 @@ Richiede Internet per installare i pacchetti. Il comando esegue i test del serve
 ## Basi e video
 
 Copia i tuoi file in `~/pikaraoke-songs` o in una sottocartella. Per caricarli senza riavviare, apri il profilo gestore e premi **Aggiorna libreria**. Sugli altri telefoni aggiorna la pagina. La cartella è compatibile con il percorso abituale di PiKaraoke.
+
+Il formato previsto è `Artista - Titolo`. La libreria riconosce le etichette tecniche in coda, ad esempio in `Artista - Titolo - Karaoke (Fair Use).mp4`. Mantiene gli altri trattini nel titolo. All’avvio e quando aggiorni la libreria, il programma corregge anche i turni salvati per i file ancora disponibili. I nomi sul disco rimangono invariati.
 
 - Video con testo già impresso, MP4 o WebM. Inizia con 720p. La decodifica dipende dai codec disponibili in Chromium.
 - Audio MP3, M4A, WAV, FLAC oppure OGG. Affianca un file di testo UTF-8 con lo stesso nome e l'estensione minuscola .lrc. Senza testo compariranno titolo e cantanti.

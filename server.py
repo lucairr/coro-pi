@@ -54,6 +54,7 @@ def qr(url):
 
 def make_app(room, root, ip, port, youtube=False):
     catalog = scan(root)
+    room.refresh_labels(catalog)
     party = Party(room.path.parent)
     room.festive = room.festive and bool(party.images)
 
@@ -226,6 +227,7 @@ def make_app(room, root, ip, port, youtube=False):
             rate(req, "scan", 3)
             async with rescan_lock:
                 catalog = await asyncio.to_thread(scan, root)
+                room.refresh_labels(catalog)
         elif action != "state":
             room.action(guest, action, body)
         return web.json_response(dict(**room.snapshot(guest), **theme_info(), youtube=youtube, search=bool(binary)))
