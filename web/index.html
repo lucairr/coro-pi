@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100e16">
+<title>Coro • Karaoke</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script></head>
+<body>
+<main id="entry">
+  <div class="intro"><div class="brand"><img src="/icon.svg" alt="">coro<span>.</span></div><div class="slogan">Una stanza.<br><em>Mille voci.</em></div></div>
+  <form id="login">
+    <small>Karaoke • Accesso ospiti</small><h1>Entra in sala</h1>
+    <label>Nome d’arte<input id="name" required autocomplete="nickname" maxlength="24" placeholder="Come ti chiami?"></label>
+    <label>Codice sulla TV<input id="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 cifre"></label>
+    <button class="primary">Entra e canta <span>→</span></button>
+  </form>
+</main>
+<main id="room" hidden>
+  <header><div class="brand"><img src="/icon.svg" alt="">coro<span>.</span></div><div class="right"><span class="online" id="status"></span><button id="profile" class="chip"></button></div></header>
+  <section id="hero">
+    <small id="live"></small>
+    <h1 id="now"></h1><p id="artist"></p>
+    <div id="timeline"><progress max="1" value="0"></progress><span></span></div>
+    <button id="clap" class="primary"></button>
+  </section>
+  <p id="notice" role="status" hidden></p>
+  <section id="deck" hidden>
+    <button data-command="restart" aria-label="Ricomincia" title="Ricomincia">↺</button>
+    <button id="toggle" class="round" aria-label="Riproduci"></button>
+    <button data-command="skip" aria-label="Salta" title="Salta"><svg viewBox="0 0 24 24"><path d="M5 4v16l12-8zM18 4h2v16h-2z"/></svg></button>
+    <label>Vol.<input type="range" id="volume" max="100" aria-label="Volume"></label>
+    <button id="lock"></button>
+  </section>
+  <nav>
+    <button data-tab="songs" class="selected">Brani</button>
+    <button data-tab="list">Scaletta <b id="count"></b></button>
+    <button data-tab="history">Cronologia</button>
+  </nav>
+  <section id="songs">
+    <form id="find"><input type="search" aria-label="Cerca" placeholder="Cerca titolo o artista" maxlength="120" id="filter"><button id="searchBtn" class="primary" hidden>Cerca</button></form>
+    <div id="sources"><button class="chip selected" data-source="all">Libreria</button>
+      <button class="chip" data-source="fav">♡ Preferiti</button>
+      <button class="chip" data-source="yt" hidden>YouTube</button>
+      <button class="chip" id="random">⤨ A sorpresa</button>
+    </div>
+    <div id="tracks"></div><button id="more" class="chip" hidden>Altri brani ↓</button>
+  </section>
+  <section id="list" hidden></section><section id="history" hidden></section>
+</main>
+<dialog id="book"><form id="booking">
+  <button type="button" class="close" aria-label="Chiudi">×</button>
+  <small>Prenota il tuo turno</small><h2 id="chosen"></h2><p id="by"></p>
+  <label>Duetto <span>· facoltativo</span><input id="partner" placeholder="Nome della seconda voce" maxlength="24"></label>
+  <button class="primary">Aggiungi alla scaletta</button>
+</form></dialog>
+<dialog id="account"><form id="unlock">
+  <button type="button" class="close" aria-label="Chiudi">×</button><small>La tua serata</small><h2 id="who"></h2>
+  <div id="guest"><label>Codice gestore<input id="pin" inputmode="numeric" type="password" maxlength="8" pattern="[0-9]{8}" placeholder="8 cifre" autocomplete="off"></label>
+  <button class="primary">Abilita regia</button></div>
+  <div id="manager"><button class="chip" type="button" id="scan">Aggiorna libreria</button>
+  <button class="chip" type="button" id="reset">Nuova serata</button></div>
+  <button type="button" class="link" id="leave">Esci dalla sala</button>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+gestore.txt
+serata.json
+*.wav
+*.mp4
+*.mp3
+*.lrc
+*.webm
+.DS_Store
